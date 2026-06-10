@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examen Diagnóstico - Perfil Técnico (Frontend + Videojuegos)</title>
+  <style>
+    :root {
+      --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --color-text-primary: #1f2937;
+      --color-text-secondary: #4b5563;
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f9fafb;
+      --color-border-secondary: #d1d5db;
+      --color-border-tertiary: #e5e7eb;
+      --border-radius-lg: 12px;
+      --border-radius-md: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); color: var(--color-text-primary); background-color: var(--color-background-secondary); padding: 20px; }
+    
+    .container { max-width: 680px; margin: 0 auto; padding: 1.5rem; background: var(--color-background-primary); border-radius: var(--border-radius-lg); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 40px; }
+    .header { margin-bottom: 2rem; }
+    .header h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; color: #111827; }
+    .header p { font-size: 14px; color: var(--color-text-secondary); }
+    
+    .progress-bar { background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); border-radius: 99px; height: 8px; margin-bottom: 2rem; overflow: hidden; }
+    .progress-fill { background: #378ADD; height: 100%; border-radius: 99px; transition: width 0.4s ease; width: 5%; }
+    
+    .phase-badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 99px; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.02em; }
+    .q-card { background: var(--color-background-primary); border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+    .q-text { font-size: 16px; font-weight: 500; margin-bottom: 1.25rem; line-height: 1.5; color: #111827; }
+    
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); cursor: pointer; background: var(--color-background-primary); text-align: left; font-family: var(--font-sans); font-size: 14.5px; color: var(--color-text-primary); transition: all 0.15s; width: 100%; }
+    .opt:hover:not(:disabled) { border-color: var(--color-border-secondary); background: var(--color-background-secondary); }
+    .opt.selected { border-color: #378ADD; background: #E6F1FB; color: #0C447C; font-weight: 500; }
+    .opt.correct { border-color: #3B6D11; background: #EAF3DE; color: #27500A; font-weight: 500; }
+    .opt.wrong { border-color: #A32D2D; background: #FCEBEB; color: #791F1F; }
+    .opt-letter { font-weight: 600; min-width: 20px; font-size: 13.5px; color: var(--color-text-secondary); }
+    
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border-tertiary); }
+    .btn { padding: 10px 20px; border-radius: var(--border-radius-md); font-family: var(--font-sans); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.15s; }
+    .btn:hover:not(:disabled) { background: var(--color-background-secondary); color: var(--color-text-primary); }
+    .btn-primary { background: #378ADD; color: #fff; border-color: #378ADD; }
+    .btn-primary:hover:not(:disabled) { background: #185FA5; color: #fff; border-color: #185FA5; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .counter { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; }
+    
+    .feedback { margin-top: 14px; padding: 12px 14px; border-radius: var(--border-radius-md); font-size: 13.5px; line-height: 1.5; display: none; border-left: 4px solid transparent; }
+    .feedback.show { display: block; }
+    .feedback.correct { background: #EAF3DE; color: #27500A; border: 1px solid #c2e29c; border-left: 4px solid #3B6D11; }
+    .feedback.wrong { background: #FCEBEB; color: #791F1F; border: 1px solid #f5c2c2; border-left: 4px solid #A32D2D; }
+    
+    .results { display: none; padding: 0.5rem 0; }
+    .results h2 { font-size: 20px; font-weight: 600; margin-bottom: 1.5rem; color: #111827; }
+    
+    .phase-result { background: var(--color-background-primary); border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 14px; }
+    .phase-result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .phase-name { font-size: 14.5px; font-weight: 600; color: #111827; }
+    .phase-score { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; }
+    
+    .score-bar { background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); border-radius: 99px; height: 10px; overflow: hidden; margin-bottom: 10px; }
+    .score-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+    .level-badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; display: inline-block; text-transform: uppercase; letter-spacing: 0.03em; }
+    
+    .global-score { text-align: center; padding: 2rem 1.5rem; background: #F3F4F6; border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 2rem; }
+    .global-score .big { font-size: 54px; font-weight: 700; line-height: 1; color: #111827; margin-bottom: 6px; }
+    .global-score .label { font-size: 14px; color: var(--color-text-secondary); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    
+    .recom { background: #FFFBEB; border: 1px solid #FEF3C7; border-radius: var(--border-radius-lg); padding: 1.25rem; margin-top: 1.5rem; border-left: 4px solid #D97706; }
+    .recom h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #92400E; }
+    .recom p { font-size: 14px; color: #B45309; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="exam-view">
+    <div class="header">
+      <h1>Examen Diagnóstico Técnico</h1>
+      <p>Ruta: Frontend Estático + Lógica de Videojuegos · 20 preguntas</p>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div id="question-area"></div>
+    <div class="nav">
+      <span class="counter" id="counter">Pregunta 1 de 20</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="btn-prev" onclick="prevQ()">← Anterior</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQ()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="results" id="results-view">
+    <h2>Resultados del Diagnóstico Técnico</h2>
+    <div class="global-score">
+      <div class="big" id="global-pct">—</div>
+      <div class="label" id="global-label">Puntuación global</div>
+    </div>
+    <div id="phase-results"></div>
+    <div class="recom" id="recom-box"></div>
+  </div>
+</div>
+
+<script>
+const phases = [
+  {name:"Fase 1 · Introducción a la Web (HTML y CSS)", color:"#378ADD", bg:"#E6F1FB", tc:"#0C447C"},
+  {name:"Fase 2 · Lógica de Programación Fundamental", color:"#1D9E75", bg:"#E1F5EE", tc:"#085041"},
+  {name:"Fase 3 · Páginas Web Dinámicas (DOM y Eventos)", color:"#7F77DD", bg:"#EEEDFE", tc:"#3C3489"},
+  {name:"Fase 4 · Lógica de Videojuegos y Entornos 2D", color:"#D85A30", bg:"#FAECE7", tc:"#993C1D"},
+  {name:"Fase 5 · Integración y Portafolio Técnico", color:"#BA7517", bg:"#FAEEDA", tc:"#854F0B"}
+];
+
+const questions = [
+  // Bloque 1: HTML y CSS (Fase 1)
+  {phase:0, text:"¿Qué etiqueta se utiliza para insertar el título principal de una página web?", opts:["&lt;title&gt;","&lt;h1&gt;","&lt;p&gt;","&lt;head&gt;"], correct:1, tip:"La etiqueta &lt;h1&gt; define el encabezado más importante de la estructura visual del documento."},
+  {phase:0, text:"Si quieres añadir un enlace o hipervínculo a otra página web, ¿qué etiqueta debes usar?", opts:["&lt;link&gt;","&lt;href&gt;","&lt;a&gt;","&lt;nav&gt;"], correct:2, tip:"La etiqueta &lt;a&gt; (anchor) junto con el atributo href se utiliza para crear enlaces."},
+  {phase:0, text:"¿Cuál de las siguientes propiedades de CSS sirve para cambiar el color de fondo de un elemento?", opts:["color","font-color","background-color","border-color"], correct:2, tip:"background-color cambia el fondo, mientras que 'color' cambia exclusivamente el texto."},
+  {phase:0, text:"¿Para qué sirve principalmente el lenguaje CSS en el desarrollo web?", opts:["Para crear las bases de datos","Para definir la estructura y las etiquetas de la página","Para dar diseño, colores, fuentes y estilos visuales","Para calcular operaciones matemáticas complejas"], correct:2, tip:"CSS se encarga de toda la capa estética, diseño visual y presentación de una página HTML."},
+
+  // Bloque 2: Lógica de Programación Básica (Fase 2)
+  {phase:1, text:"En programación, ¿qué es una variable?", opts:["Un tipo de error del sistema que detiene el programa","Un espacio en la memoria para guardar un dato que puede cambiar","Una función matemática que calcula raíces cuadradas","El diseño visual de un botón"], correct:1, tip:"Una variable es un contenedor con nombre destinado a almacenar datos reutilizables en el código."},
+  {phase:1, text:"¿Qué estructura de control se utiliza para tomar una decisión en el código según si una condición es verdadera o falsa?", opts:["for","while","if / else","switch"], correct:2, tip:"La estructura condicional 'if/else' permite bifurcar el flujo de ejecución del programa."},
+  {phase:1, text:"¿Qué comando se utiliza en JavaScript para mostrar un mensaje de texto en la consola del navegador con fines de prueba?", opts:["print()","console.log()","alert.text()","document.write()"], correct:1, tip:"console.log() es la herramienta básica por excelencia para inspeccionar y depurar valores por consola."},
+  {phase:1, text:"Si necesitas que una instrucción se repita un número determinado de veces mientras se cumpla una condición, ¿qué estructura debes usar?", opts:["Una variable constante","Un condicional if","Un ciclo o bucle (for o while)","Una etiqueta &lt;loop&gt;"], correct:2, tip:"Los bucles 'for' y 'while' permiten repetir secuencias de instrucciones de forma controlada."},
+
+  // Bloque 3: Interactividad Web y DOM (Fase 3)
+  {phase:2, text:"¿Qué lenguaje de programación es el encargado de darle interactividad y comportamiento lógico a las páginas web?", opts:["HTML","CSS","JavaScript","SQL"], correct:2, tip:"JavaScript procesa las acciones del usuario, calcula lógica y actualiza el HTML dinámicamente."},
+  {phase:2, text:"¿Qué significa la palabra 'Event' (Evento) en programación web?", opts:["Una fecha importante en el calendario de desarrollo","Una acción que realiza el usuario, como hacer clic en un botón o presionar una tecla","El proceso de subir la página a internet","Un tipo de variable numérica"], correct:1, tip:"Los eventos son señales que indican que algo ha ocurrido (como un click, scroll o submit) en la página web."},
+  {phase:2, text:"Si tienes un elemento en HTML con el atributo id='boton-guardar', ¿cómo lo seleccionas de forma básica en JavaScript?", opts:["document.getElementById(\"boton-guardar\")","select.id(\"boton-guardar\")","document.search(\"boton-guardar\")","window.get(\"boton-guardar\")"], correct:0, tip:"document.getElementById es el método nativo estándar para buscar elementos usando su identificador único id."},
+  {phase:2, text:"¿Qué propiedad de JavaScript se utiliza comúnmente para cambiar el texto que se muestra dentro de una etiqueta HTML?", opts:["style.color","innerText o textContent","id.name","src"], correct:1, tip:"Asignar un valor a innerText o textContent reemplaza directamente el texto visible del elemento."},
+
+  // Bloque 4: Lógica de Videojuegos y Entornos 2D (Fase 4)
+  {phase:3, text:"¿Qué es un motor de videojuegos (como Unity o Unreal Engine)?", opts:["Un cable de hardware que acelera la tarjeta gráfica","Un software que provee herramientas para programar, diseñar y renderizar un juego","Una base de datos para almacenar usuarios en línea","Un tipo de consola portátil"], correct:1, tip:"Es el entorno informático de desarrollo que facilita herramientas físicas, gráficas y lógicas integradas."},
+  {phase:3, text:"En un entorno de desarrollo de videojuegos en 2D, ¿qué representan los ejes X e Y?", opts:["El tamaño del archivo del juego y el tiempo de carga","El eje X representa la posición horizontal (izquierda/derecha) y el eje Y la posición vertical (arriba/abajo)","Las vidas del jugador y los enemigos restantes","El volumen de la música y de los efectos de sonido"], correct:1, tip:"El plano cartesiano 2D organiza el espacio: X maneja lo horizontal (ancho) e Y maneja lo vertical (alto)."},
+  {phase:3, text:"¿A qué nos referimos con 'Detección de Colisiones' en un videojuego?", opts:["A la optimización del código para evitar que la computadora se trabe","Al sistema que identifica cuando dos objetos se tocan o chocan en el juego","Al proceso de guardar la partida del jugador","Al cambio de color de los menús en pantalla"], correct:1, tip:"La colisión determina matemáticamente si las fronteras de dos objetos o cajas de impacto se intersectan."},
+  {phase:3, text:"¿Qué es un 'Sprite' en el contexto de los videojuegos en dos dimensiones (2D)?", opts:["El archivo de audio de fondo","La representación visual o imagen de un personaje, objeto u obstáculo en la pantalla","El código que controla la base de datos del juego","Un control físico para jugar en la computadora"], correct:1, tip:"Un sprite es cualquier mapa de bits de imagen bidimensional proyectado en una escena de juego."},
+
+  // Bloque 5: Integración y Portafolio Técnico (Fase 5)
+  {phase:4, text:"¿Qué es un portafolio de proyectos para un programador técnico?", opts:["Una carpeta física donde se guardan apuntes de la escuela","Una colección de programas y páginas web reales creadas por el alumno para demostrar lo que sabe hacer","Un documento de texto con definiciones de conceptos técnicos","Una lista de calificaciones escolares"], correct:1, tip:"El portafolio práctico demuestra con proyectos de software funcionales el nivel de competencia real del técnico."},
+  {phase:4, text:"Por convención, ¿cómo debe llamarse el archivo HTML principal de un sitio web para que el servidor lo reconozca como la página de inicio?", opts:["inicio.html","main.html","index.html","pagina1.html"], correct:2, tip:"index.html es el nombre estándar por defecto que buscan los servidores web para servir la raíz de un dominio."},
+  {phase:4, text:"¿Cuál es la función principal de plataformas de desarrollo colaborativo como GitHub en internet?", opts:["Editar fotografías e imágenes de los diseños web","Almacenar, gestionar, respaldar y compartir el código fuente de los proyectos de programación","Jugar videojuegos en línea con otros desarrolladores","Traducir el código de inglés a español automáticamente"], correct:1, tip:"GitHub actúa como repositorio remoto en la nube que gestiona versiones de código y facilita el trabajo técnico en equipo."},
+  {phase:4, text:"¿Cuál de los siguientes programas es considerado un 'Navegador Web' capaz de interpretar código HTML, CSS y JavaScript para mostrar una página?", opts:["Google Chrome / Mozilla Firefox","Visual Studio Code","Unity Editor","Microsoft Word"], correct:0, tip:"Los navegadores web compilan e interpretan archivos web estándar para desplegar interfaces gráficas legibles."}
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let revealed = new Array(questions.length).fill(false);
+
+function render(){
+  const q = questions[current];
+  const ph = phases[q.phase];
+  const area = document.getElementById('question-area');
+  const letters = ['A','B','C','D'];
+  
+  area.innerHTML = `
+    <div style="margin-bottom:12px">
+      <span class="phase-badge" style="background:${ph.bg};color:${ph.tc}">${ph.name}</span>
+    </div>
+    <div class="q-card">
+      <div class="q-text">${current+1}. ${q.text}</div>
+      <div class="options">
+        ${q.opts.map((o,i)=>`
+          <button class="opt${answers[current]===i?' selected':''}${revealed[current]&&i===q.correct?' correct':''}${revealed[current]&&answers[current]===i&&i!==q.correct?' wrong':''}" 
+            onclick="selectOpt(${i})" ${revealed[current]?'disabled':''}>
+            <span class="opt-letter"><strong>${letters[i]})</strong></span>
+            <span>${o}</span>
+          </button>`).join('')}
+      </div>
+      <div class="feedback ${revealed[current]?(answers[current]===q.correct?'correct show':'wrong show'):''}">
+        ${revealed[current]?(answers[current]===q.correct?'✓ ¡Correcto! ':'✗ Incorrecto. ')+q.tip:''}
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('counter').textContent = `Pregunta ${current+1} de ${questions.length}`;
+  document.getElementById('progress').style.width = ((current+1)/questions.length*100)+'%';
+  document.getElementById('btn-prev').disabled = current===0;
+  
+  const btnNext = document.getElementById('btn-next');
+  if(current===questions.length-1){
+    btnNext.textContent = 'Finalizar examen';
+    btnNext.disabled = answers[current]===null;
+  } else {
+    btnNext.textContent = 'Siguiente →';
+    btnNext.disabled = answers[current]===null;
+  }
+}
+
+function selectOpt(i){
+  if(revealed[current]) return;
+  answers[current] = i;
+  revealed[current] = true;
+  render();
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ(){
+  if(current===questions.length-1){ showResults(); return; }
+  current++;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function prevQ(){
+  if(current>0){ current--; render(); window.scrollTo(0, 0); }
+}
+
+function showResults(){
+  document.getElementById('exam-view').style.display='none';
+  const rv = document.getElementById('results-view');
+  rv.style.display='block';
+  window.scrollTo(0, 0);
+  
+  const byPhase = phases.map((_,pi)=>{
+    const qs = questions.filter(q=>q.phase===pi);
+    const correct = qs.filter((q)=>{
+      const idx = questions.findIndex(x=>x===q);
+      return answers[idx]===q.correct;
+    }).length;
+    return {correct, total:qs.length, pct:Math.round(correct/qs.length*100)};
+  });
+  
+  const totalCorrect = byPhase.reduce((a,b)=>a+b.correct,0);
+  const globalPct = Math.round(totalCorrect/questions.length*100);
+  document.getElementById('global-pct').textContent = globalPct+'%';
+  document.getElementById('global-label').textContent = `${totalCorrect} de ${questions.length} correctas`;
+
+  const levelInfo = (pct)=>{
+    if(pct>=80) return {label:'Sólido (Avanzado Escolar)', color:'#3B6D11', bg:'#EAF3DE'};
+    if(pct>=50) return {label:'En desarrollo (Intermedio)', color:'#854F0B', bg:'#FAEEDA'};
+    return {label:'Requiere Refuerzo (Básico)', color:'#A32D2D', bg:'#FCEBEB'};
+  };
+
+  document.getElementById('phase-results').innerHTML = byPhase.map((r,i)=>{
+    const lv = levelInfo(r.pct);
+    const ph = phases[i];
+    return `<div class="phase-result">
+      <div class="phase-result-header">
+        <span class="phase-name">${ph.name}</span>
+        <span class="phase-score">${r.correct}/${r.total} aciertos</span>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:${r.pct}%;background:${ph.color}"></div></div>
+      <span class="level-badge" style="background:${lv.bg};color:${lv.color}">${lv.label} · ${r.pct}%</span>
+    </div>`;
+  }).join('');
+
+  const weakPhases = byPhase.map((r,i)=>({...r,i})).filter(r=>r.pct<60);
+  let recomText = '';
+  if(globalPct>=80){
+    recomText = `<p>¡Felicidades! Tienes excelentes nociones técnicas de base. Puedes avanzar de manera ágil por los módulos prácticos enfocándote directamente en codificación limpia y ensamble de proyectos.</p>`;
+  } else if(globalPct>=50){
+    recomText = `<p>Buen desempeño general. Posees nociones lógicas estables. `;
+    if(weakPhases.length) recomText += `Se sugiere prestar especial atención práctica a la sección de: <strong>${weakPhases.map(r=>phases[r.i].name.split('·')[1].trim()).join(', ')}</strong> durante las sesiones de laboratorio.`;
+    recomText += `</p>`;
+  } else {
+    recomText = `<p>Punto de partida ideal para consolidar bases técnicas. Recomendamos iniciar el plan formalmente desde la Fase 1, realizando laboratorios guiados paso a paso para ganar confianza sintáctica en HTML, CSS y estructuras lógicas simples.</p>`;
+  }
+  document.getElementById('recom-box').innerHTML = `<h3>Recomendación Técnica de Ajuste:</h3>${recomText}`;
+}
+
+render();
+</script>
+</body>
+</html>
